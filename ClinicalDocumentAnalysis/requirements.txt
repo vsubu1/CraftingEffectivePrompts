@@ -1,2 +1,5 @@
-spacy
-en_core_web_sm
+anthropic==2.25.0
+python-dotenv==1.2.5
+streamlit==1.69.0
+pypdf
+pandas

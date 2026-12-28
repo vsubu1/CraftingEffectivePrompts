@@ -1,28 +1,30 @@
-from langchain.chains import LLMRequestsChain, LLMChain
-from langchain.prompts import PromptTemplate
-from langchain.llms import OpenAI
+"""Incorporating external knowledge: fetch a web page and answer only from its text."""
+import re
+import sys
+import urllib.request
 
-import os
-os.environ["OPENAI_API_KEY"] = ""
+from cep import ask
 
-template = """
-Extract the answer to the question '{query}' or say "not found" if the information is not available.
-{requests_result}
-"""
+URL = "https://en.wikipedia.org/wiki/Arkansas"
 
-PROMPT = PromptTemplate(
-    input_variables=["query", "requests_result"],
-    template=template,
-)
 
-llm=OpenAI()
+def page_text(url: str, limit: int = 60000) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": "crafting-effective-prompts-example"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    html = re.sub(r"(?s)<(script|style).*?</\1>", " ", html)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))[:limit]
 
-question = "Who was the first European to reach Arkansas?"
-inputs = {
-    "query": question,
-    "url": "https://thefactfile.org/arkansas-facts/?q=" + question.replace(" ", "+"),
-}
 
-reqChain = LLMRequestsChain(llm_chain=LLMChain(llm=llm, prompt=PROMPT))
+def answer_from(url: str, question: str) -> str:
+    prompt = (
+        f"<document>\n{page_text(url)}\n</document>\n\n"
+        f"Using only the document, answer: {question}\n"
+        "If the document does not contain the answer, reply 'not found'."
+    )
+    return ask(prompt)
 
-print(reqChain(inputs))
+
+if __name__ == "__main__":
+    question = sys.argv[1] if len(sys.argv) > 1 else "Who was the first European to reach Arkansas?"
+    print("Question:", question)
+    print("Answer:  ", answer_from(URL, question))

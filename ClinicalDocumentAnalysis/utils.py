@@ -1,73 +1,46 @@
+"""Clinical document analysis: read PDFs and extract fields into a table with a JSON schema."""
+import sys
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # lets this folder import the shared cep helper
 
-from langchain.llms import OpenAI
-from pypdf import PdfReader
-from langchain.llms.openai import OpenAI
 import pandas as pd
-import re
-from langchain.prompts import PromptTemplate
+from pypdf import PdfReader
 
-#Extract the detailes from the PDF files
-def get_pdf_from_text(pdf_doc):
-    text = ""
-    pdf_reader = PdfReader(pdf_doc)
-    for page in pdf_reader.pages:
-        text += page.extract_text()
-    return text
+from cep import ask_json
 
-
-#Extract data from pdf
-def extract_data_from_pdf(pages_data):
-
-    template = """Extract the values :Patient name, Medical Conditions, Medications, Procedures, 
-        Dates , Diagnosis , Fees from the data: {pages}
-
-        Expected output: {{'Patient name': 'XXXX','Medical Conditions': 'XXXX','Medications': 'XXXX','Procedures': 'XXXX','Dates': 'XXXX','Diagnosis': 'XXXX', 'Fees':'$99.99'}}
-        """
-    prompt_template = PromptTemplate(input_variables=["pages"], template=template)
-
-    llm = OpenAI(temperature=.7)
-    full_response=llm(prompt_template.format(pages=pages_data))
-
-    return full_response
+FIELDS = ["Patient name", "Medical Conditions", "Medications", "Procedures", "Dates", "Diagnosis", "Fees"]
+SCHEMA = {
+    "type": "object",
+    "properties": {f: {"type": "string"} for f in FIELDS},
+    "required": FIELDS,
+    "additionalProperties": False,
+}
 
 
-# iterate over the pdf files uploaded
-def create_docs(user_pdf_list):
-    
-    # define the structure for extracting data
-    df = pd.DataFrame({'Patient name': pd.Series(dtype='str'),
-                   'Medical Conditions': pd.Series(dtype='str'),
-                   'Medications': pd.Series(dtype='str'),
-                   'Procedures': pd.Series(dtype='str'),
-                    'Dates': pd.Series(dtype='str'),
-                   'Diagnosis': pd.Series(dtype='int'),
-                   'Fees': pd.Series(dtype='int'),
-                    })
-
-    for filename in user_pdf_list:
-        
-        print(filename)
-        raw_data=get_pdf_from_text(filename)
-
-        llm_pdf_text=extract_data_from_pdf(raw_data)
-
-        pattern = r'{(.+)}'
-        match = re.search(pattern, llm_pdf_text, re.DOTALL)
-
-        if match:
-            extracted_values = match.group(1)
-
-            # Convert the extracted text to a dictionary
-            data_dict = eval('{' + extracted_values + '}')
-            print(data_dict)
-        else:
-            print("No records found with matching criteria.")
-
-        df=df._append([data_dict], ignore_index=True)
-     
-    df.head()
-    return df
+def get_pdf_text(pdf) -> str:
+    return "\n".join(page.extract_text() or "" for page in PdfReader(pdf).pages)
 
 
+def extract_data_from_pdf(text: str) -> dict:
+    prompt = (
+        "Extract these fields from the clinical record below. Join several values with '; '. "
+        "Write 'Not stated' when a field is missing. Do not guess.\n\n"
+        f"<record>\n{text}\n</record>"
+    )
+    return ask_json(prompt, SCHEMA)
 
+
+def create_docs(pdf_files) -> pd.DataFrame:
+    rows = [extract_data_from_pdf(get_pdf_text(f)) for f in pdf_files]
+    return pd.DataFrame(rows, columns=FIELDS)
+
+
+if __name__ == "__main__":
+    here = Path(__file__).parent
+    files = [Path(f) for f in sys.argv[1:]] or sorted(here.glob("*.pdf"))
+    df = create_docs(files)
+    out = Path.cwd() / "clinical_extract.csv"
+    df.to_csv(out, index=False)
+    print(df.to_string(index=False))
+    print(f"\nSaved {out.name}")

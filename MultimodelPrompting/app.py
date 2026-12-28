@@ -1,17 +1,17 @@
+"""Streamlit app: upload an image and ask about it.  Run with:  streamlit run app.py"""
+import tempfile
+from pathlib import Path
+
 import streamlit as st
-from dotenv import load_dotenv
-from utils import query_agent
 
-load_dotenv()
+from utils import PROMPT, query_agent
 
-st.title("Image Analysis")
-st.header("Please provide url of the image:")
-
-query = st.text_area("Enter the url of an image")
-print(query)
-button = st.button("Generate Description of the image")
-
-if button:
-    # Get Response
-    answer =  query_agent(query)
-    st.write(answer)
+st.title("Image analysis")
+file = st.file_uploader("Upload an image", type=["png", "jpg", "jpeg", "webp", "gif"])
+question = st.text_area("Question about the image", PROMPT)
+if st.button("Describe the image") and file:
+    st.image(file)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / file.name
+        path.write_bytes(file.getvalue())
+        st.write(query_agent(path, question))

@@ -1,53 +1,25 @@
-import streamlit as st
-from langchain.prompts import PromptTemplate
-from langchain.llms import CTransformers
- 
-# Uses  https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
- 
-#Function to get the response back
-def getAIResponse(context, question):
- 
-    if not question:
-        raise ValueError("Question cannot be empty.") 
-        #return "Question cannot be empty."
-    if not context:
-        raise ValueError("Context cannot be empty.") 
-        #return "Context cannot be empty."
-    
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',     
-                    model_type='llama',
-                    config={'max_new_tokens': 256,
-                            'temperature': 0.01})
-    
-    #Template for building the PROMPT
-    template = """
-    Given the following context:\n{context}\n\nExplain the concept of {question}.
-    """
- 
-    #Creating the final PROMPT
-    prompt = PromptTemplate(
-    input_variables=["context","question"],
-    template=template)
- 
-     #Generating the response using LLM
-    response=llm(prompt.format(context=context,question=question))
-    print(response)
- 
-    return response
- 
-st.set_page_config(page_title="Error handling")
-st.markdown("<h1 style='text-align: center;'>Error handling </h1>", unsafe_allow_html=True)
- 
-#Creating columns for the UI - To receive inputs from user
-context = st.text_area('Enter your context', height=10)
-question = st.text_area('Provide a question', height=20)
- 
-submit = st.button("Generate")
- 
-#When 'Generate' button is clicked, execute the below code
-try:   
-    if submit:
-        st.write(getAIResponse(context,question))
-except ValueError as e:   
-    st.write("Error:", str(e))
- 
+"""Error handling: validate inputs before calling the model, and catch API errors."""
+from cep import ask
+
+
+def get_answer(context: str, question: str) -> str:
+    if not question.strip():
+        raise ValueError("Question cannot be empty.")
+    if not context.strip():
+        raise ValueError("Context cannot be empty.")
+    return ask(f"Given the following context:\n{context}\n\nAnswer this question: {question}")
+
+
+if __name__ == "__main__":
+    cases = [
+        ("", "What is photosynthesis?"),
+        ("Plants make food from sunlight.", ""),
+        ("Plants make food from sunlight, water and carbon dioxide.", "What is photosynthesis?"),
+    ]
+    for context, question in cases:
+        try:
+            print("Answer:", get_answer(context, question))
+        except ValueError as e:
+            print("Error:", e)
+        except Exception as e:  # network or API problems
+            print("API error:", type(e).__name__, e)

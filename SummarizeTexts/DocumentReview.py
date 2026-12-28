@@ -1,41 +1,33 @@
-import streamlit as st
-from langchain.prompts import PromptTemplate
-from langchain.llms import CTransformers
+"""Document review: extract parties, legal entities and key terms from a contract clause."""
+import sys
+from pathlib import Path
 
-  
-#Function to get the response back
-def getLLMResponse(text):
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # lets this folder import the shared cep helper
 
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',     #https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
-                    model_type='llama',
-                    config={'max_new_tokens': 256,
-                            'temperature': 0.01})
+from cep import ask_json
 
-    
-    #Template for building the PROMPT
-    template = """
-    Extract only the legal entities and key terms from the  {text}.
-    """
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "parties": {"type": "array", "items": {"type": "string"}},
+        "legal_entities": {"type": "array", "items": {"type": "string"}},
+        "key_terms": {"type": "array", "items": {"type": "string"}},
+        "dates_and_amounts": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["parties", "legal_entities", "key_terms", "dates_and_amounts"],
+    "additionalProperties": False,
+}
 
-    #Creating the final PROMPT
-    prompt = PromptTemplate(
-    input_variables=["text"],
-    template=template)
+SAMPLE = (
+    "This Services Agreement is made on 1 March 2027 between Acme Analytics LLC, a Delaware limited liability "
+    "company (the 'Provider'), and Blue River Foods Inc. (the 'Client'). The Provider will deliver monthly sales "
+    "dashboards for a fee of USD 4,500 per month. Either party may terminate with 30 days' written notice. "
+    "This Agreement is governed by the laws of the State of New York."
+)
 
-     #Generating the response using LLM
-    response=llm(prompt.format(text=text))
-    print(response)
+if __name__ == "__main__":
+    import json
 
-    return response
-
-st.set_page_config(page_title="Extract legal entities and key terms", page_icon=":robot_face:")
-st.markdown("<h1 style='text-align: center;'>Document Review</h1>", unsafe_allow_html=True)
-
-#Creating columns for the UI - To receive inputs from user
-statement = st.text_area('Enter your Statements', height=10)
-
-submit = st.button("Generate")
-
-#When 'Generate' button is clicked, execute the below code
-if submit:
-    st.write(getLLMResponse(statement))
+    text = sys.argv[1] if len(sys.argv) > 1 else SAMPLE
+    result = ask_json(f"Extract the parties, legal entities, key terms, and dates and amounts from:\n\n{text}", SCHEMA)
+    print(json.dumps(result, indent=2))

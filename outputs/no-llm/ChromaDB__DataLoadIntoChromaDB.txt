@@ -1,0 +1,4 @@
+# ChromaDB/DataLoadIntoChromaDB.py | no LLM call (embedding model all-MiniLM-L6-v2) | run: 2026-12-28 06:01 UTC
+
+Loaded 7 chunks into 'demo_docs'.
+Example: 'Tiger' -> vector of 384 numbers, starting [-0.081, 0.0568, -0.02, 0.0618, -0.0194]

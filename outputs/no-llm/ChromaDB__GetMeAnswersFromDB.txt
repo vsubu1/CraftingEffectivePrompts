@@ -1,0 +1,12 @@
+# ChromaDB/GetMeAnswersFromDB.py | no LLM call (embedding model all-MiniLM-L6-v2) | run: 2026-12-28 06:01 UTC
+
+
+What animals are present?
+  Elephant     distance 1.036
+  Lion         distance 1.105
+  Tiger        distance 1.244
+
+What flowers are present?
+  Lavender     distance 1.175
+  Rose         distance 1.238
+  Jasmine      distance 1.363

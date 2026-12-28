@@ -1,16 +1,54 @@
-# CraftingEffectivePrompts : A Practice to Prompt Engineering
+# Crafting Effective Prompts: code for the Revised Second Edition (2027)
 
-This repository contains the source codes for concepts explained in the book "Crafting Effective Prompts : A Practice to Prompt Engineering".
-This book is available in Amazon in all market places in multiple formats.
+Every example from the book, updated to current models and libraries. Each script prints its prompt
+results, and the outputs shown in the book are saved in [`outputs/`](outputs).
 
-Introduction about the book:
+## Setup
 
-Prompt engineering is indeed an art, important for you effectively communicating with Large Language Models (LLMs) to get the results you want in a certain topic or context without any ambiguity
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
 
-Prompt engineering is a method where we give clear instructions or questions or we will input text, which are called prompts, to guide models like GPT-4 creating specific results and display them as output. AI models have undergone extensive training on vast datasets, leading to the release of numerous models catering to various industries.
+## Choose a model provider
 
-In this book, you will gain understanding on OpenAI, LLM, LLAMA2, LangChain, Transformer Model, Vector Store , HuggingFace and how to utilize them through the principles of Prompt Engineering using Prompt design techniques by solved programming examples written in Python.
+All examples call one small helper, [`cep/llm.py`](cep/llm.py), so the same code runs on several providers.
+Set `LLM_PROVIDER` (default `claude`):
 
-Upon completion of this reading, you will have gained hands on experience in Prompt engineering principles, empowering you to apply them effectively to develop new applications specific to your interest and requirements.
+| LLM_PROVIDER | What you need |
+|---|---|
+| `claude` | `ANTHROPIC_API_KEY` (or `ant auth login`). Model: `claude-opus-5-6`, change with `CLAUDE_MODEL`. |
+| `openai` | `OPENAI_API_KEY` and `OPENAI_MODEL` |
+| `gemini` | `GEMINI_API_KEY` and `GEMINI_MODEL` |
+| `ollama` | A local [Ollama](https://ollama.com) server; `OLLAMA_MODEL` (default `llama3.2`) |
 
-Happy Learning!
+You can put these in a `.env` file (see `ClinicalDocumentAnalysis/.env.sample`). Never commit `.env`.
+
+## Run
+
+```bash
+python ZeroShotPrompt.py                 # one example
+python run_all.py                        # every example; saves outputs/<provider>/*.txt
+streamlit run SummarizeTexts/app.py      # the folder examples also have a Streamlit UI
+pytest -q                                # checks every example runs (uses a stand-in model, no key needed)
+```
+
+## Examples by chapter
+
+| Chapter | Files |
+|---|---|
+| Prompt techniques | ZeroShotPrompt, FewShotPrompts, ChainOfThoughtsPrompting, SelfConsistentPrompting, GKPrompting, TreeOfThoughts, PublicSentimentMonitoring |
+| Building custom prompts | Translation, TextGeneration, TemperatureControl, LengthControl, ExplicitInstruction, Informativeness, ConstraintHandling, ErrorHandling, HandlingAmbiguity |
+| Advanced prompt design | MultiTurnConversationalPrompt, ContextualPrompts, ExploratoryPrompt, QuestionAnswering, MultimodelPrompting/, ExternalKnowledgeExtraction, SummarizeTexts/, MitigatingBiasAndFairness |
+| Vector store | ChromaDB/, QAUsingChromaDB/ |
+| Hugging Face deployment | TellMeAStory/ (copy the `cep` folder into your Space and add `ANTHROPIC_API_KEY` as a secret) |
+| Sample use cases | QuestionAnsweringFromPassage, SentimentAnalysis, SummarizeTexts/DocumentReview, ClinicalDocumentAnalysis/ |
+
+### What changed from the first edition
+
+- Llama-2 GGML via CTransformers and the old `langchain.llms.OpenAI` calls are replaced by the provider helper.
+- Current Claude models do not accept `temperature`; `TemperatureControl.py` now explains effort levels as well.
+- Several examples were rewritten so they really show their technique (few-shot now has examples,
+  self-consistency now votes across runs, tree of thoughts now branches and evaluates).
+- Structured JSON output (`ask_json`) is used for sentiment, document review and clinical extraction.

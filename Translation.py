@@ -1,51 +1,19 @@
-import streamlit as st
-from langchain.prompts import PromptTemplate
-from langchain.llms import CTransformers
+"""Translation: a reusable prompt template with the sentence and target language filled in."""
+import sys
 
-#Function to get the response back
-def getLLMResponse(sentence,language):
+from cep import ask
 
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',    
-                    model_type='llama',
-                    config={'max_new_tokens': 256,
-                            'temperature': 0.01})
-    
-    
-    #Template for developing the PROMPT
-    template = """
-    Translate this sentense {sentence} from english to {language}.
-    \n\nSentence in English:
-    
-    """
-
-    #Creating the PROMPT
-    prompt = PromptTemplate(
-    input_variables=["sentence","language"],
-    template=template)
-
-    #Generate the response using LLM
-    response=llm(prompt.format(sentence=sentence,language=language))
-    print(response)
-
-    return response
-
-st.set_page_config(page_title="Translation from English to another language",
-                    layout='centered',
-                    initial_sidebar_state='collapsed')
-st.header("Translate now ")
-
-form_input = st.text_area('Enter the sentence in English', height=50)
-
-#Creating columns for the UI - To receive inputs from user
-col1, col2, col3 = st.columns([10, 10, 5])
-with col1:
-    target_language = st.selectbox('Target Language',
-                                    ('French', 'German', 'Japanese', 'Spanish',"Hindi"),
-                                       index=0)
+TEMPLATE = (
+    "Translate the sentence below from English to {language}. "
+    "Keep the meaning and tone. Reply with the translation only.\n\nSentence: {sentence}"
+)
 
 
-submit = st.button("Translate")
+def translate(sentence: str, language: str) -> str:
+    return ask(TEMPLATE.format(sentence=sentence, language=language))
 
-#When 'Generate' is clicked , translate the sentence
-if submit:
-    st.write(getLLMResponse(form_input,target_language))
+
+if __name__ == "__main__":
+    sentence = sys.argv[1] if len(sys.argv) > 1 else "Learning a new language opens doors to new friendships."
+    for language in ["French", "German", "Japanese", "Spanish", "Hindi"]:
+        print(f"{language:9} {translate(sentence, language)}")

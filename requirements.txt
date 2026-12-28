@@ -1,0 +1,16 @@
+# Core (every example)
+anthropic==2.25.0
+python-dotenv==1.2.5
+# Optional providers: install the one you set in LLM_PROVIDER
+openai==3.76.1
+google-genai==3.12.0
+ollama==0.6.5
+# Folder examples
+streamlit==1.69.0
+chromadb==1.5.9
+tokenizers<1        # chromadb 1.5.9's built-in embedding model needs tokenizers 0.x
+pypdf
+pandas
+matplotlib
+# Tests
+pytest

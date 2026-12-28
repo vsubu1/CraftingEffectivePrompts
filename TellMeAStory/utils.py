@@ -1,34 +1,18 @@
+"""Story generator used by the Hugging Face Spaces app."""
+import sys
+from pathlib import Path
 
-from langchain.prompts import PromptTemplate
-from langchain.llms import CTransformers
-import streamlit as st
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # lets this folder import the shared cep helper
 
-#https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
-#Function to get the response back
-def getResponse(story_style, age_group):
+from cep import ask
 
-      #Proceed only if API keys are provided
-    if st.session_state['HuggingFace_API_Key'] !="" :
-        llm = CTransformers(model="TheBloke/Llama-2-7B-Chat-GGML",   
-                    model_type='llama',
-                    config={'max_new_tokens': 256,
-                            'temperature': 0.01})
-    
-    
-        #Template for building the PROMPT
-        template = """
-        Write a moral story based on the {story_style} for the {age_group} in 50 lines
-        \n\nStory Text :
-        """
-        #Creating the final PROMPT
-        prompt = PromptTemplate(
-        input_variables=["story_style","age_group"],
-        template=template,)
 
-        #Generating the response using LLM
-        st.write("Calling model...")
-        response=llm(prompt.format(story_style=story_style,age_group=age_group))
+def get_response(story_style: str, age_group: str) -> str:
+    return ask(
+        f"Write a {story_style.lower()} story with a clear moral for {age_group.lower()}. "
+        "Keep it under 300 words, give it a title, and end with 'Moral: ...'."
+    )
 
-        return (response)
-    else:
-        st.sidebar.error(" Please provide the API keys.....")
+
+if __name__ == "__main__":
+    print(get_response("Mystery", "Teenagers"))

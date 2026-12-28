@@ -1,27 +1,15 @@
-from langchain.prompts import PromptTemplate
-from langchain.llms import CTransformers
+"""Multi-turn conversation: send the whole history each time so the model remembers earlier turns."""
+from cep import chat
 
-# Uses  https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
-
-def MultiTunConversationalPrompt(prompt,example):
-   
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',  
-            model_type='llama',
-            prompt=prompt,
-            example=example,
-            config={'max_new_tokens': 1000,
-            'temperature': 0.3})
-
-    response=llm(prompt.format(prompt=prompt, example=example))
-    print(response)
-
-# Example usage
-prompt = "What is your name?"
-example = "My name is John David"
-prompt = "Where do you go now?"
-example = "I am visiting Central Park in Manhattan"
-prompt = "Continue the conversation by asking why does John wants to visit Central park"
-
-answer = MultiTunConversationalPrompt(prompt,example)
-
-print("Answer :", answer)
+if __name__ == "__main__":
+    history = []
+    for user_turn in [
+        "Hi, my name is John David.",
+        "I'm visiting Central Park in Manhattan this afternoon.",
+        "Ask me one question about why I want to visit, then suggest two things to see there.",
+        "What's my name, and where am I going?",
+    ]:
+        history.append({"role": "user", "content": user_turn})
+        reply = chat(history, system="You are a friendly travel assistant. Keep replies under 80 words.")
+        history.append({"role": "assistant", "content": reply})
+        print(f"User:      {user_turn}\nAssistant: {reply}\n")

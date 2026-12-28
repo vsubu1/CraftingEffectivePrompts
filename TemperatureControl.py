@@ -1,26 +1,21 @@
+"""Temperature and effort.
 
-from langchain.prompts import PromptTemplate
-from langchain.llms import CTransformers
+Older models (and OpenAI, Gemini and Ollama today) take a 'temperature' setting:
+low values give focused, repeatable answers, high values give more varied ones.
+Current Claude models no longer accept temperature; you steer them with 'effort'
+(low, medium, high, xhigh, max) and with wording in the prompt. This script shows
+both: on Claude it compares effort levels, elsewhere it compares temperatures.
+"""
+from cep import ask, provider_name
 
+QUESTION = "Explain the difference between happiness and joy in three sentences."
 
-def temperature_control_prompt(question, temperature):
-   
-    prompt = f"Explain the concept of {question}."
-
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',     #https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
-            model_type='llama',
-            prompt=prompt,
-            config={'max_new_tokens': 100,
-            'temperature': temperature})
-    
-    response=llm(prompt.format(question=question,temperature=temperature))
-
-    return response
-
-question = "What is the difference between happiness and joy?"
-answer_low_temp = temperature_control_prompt(question, temperature=0.7)
-answer_high_temp = temperature_control_prompt(question, temperature=2)
-
-print("Answer (Low Temperature):", answer_low_temp)
-print("Answer (High Temperature):", answer_high_temp)
-
+if __name__ == "__main__":
+    if provider_name() == "claude":
+        for effort in ("low", "high"):
+            print(f"--- effort={effort}\n{ask(QUESTION, effort=effort)}\n")
+        creative = ask(QUESTION + " Use an unexpected metaphor and a playful tone.")
+        print(f"--- prompt asks for creativity\n{creative}")
+    else:
+        for t in (0.2, 1.2):
+            print(f"--- temperature={t}\n{ask(QUESTION, temperature=t)}\n")
