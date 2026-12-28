@@ -1,24 +1,28 @@
+"""Self-consistency prompting: ask the same question several times and keep the majority answer."""
+from collections import Counter
 
-from langchain.llms import CTransformers
+from cep import ask
+
+QUESTION = (
+    "When I was 6, my sister was half my age. Now I am 70. How old is my sister? "
+    "Think it through, then end with a line 'Answer: <number>'."
+)
 
 
-def self_consistent_prompt(question):
-   
-    context=""
-    prompt_with_context = f"{context}\n\nPrompt: {question}"
+def final_answer(reply: str) -> str:
+    for line in reversed(reply.splitlines()):
+        if line.lower().startswith("answer:"):
+            return line.split(":", 1)[1].strip()
+    return reply.strip().splitlines()[-1]
 
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin', 
-            model_type='llama',
-            question=prompt_with_context,
-            config={'max_new_tokens': 200,
-            'temperature': 0.01})
-    
-    response=llm(prompt_with_context.format(question=question))
 
-    return response
+def self_consistent_prompt(question: str, runs: int = 5) -> tuple[str, list[str]]:
+    answers = [final_answer(ask(question, effort="low")) for _ in range(runs)]
+    winner, _ = Counter(answers).most_common(1)[0]
+    return winner, answers
 
-question =  "Explain the concept of artificial intelligence."
-answer = self_consistent_prompt(question)
 
-print("Answer :", answer)
-
+if __name__ == "__main__":
+    winner, answers = self_consistent_prompt(QUESTION)
+    print("Answers from each run:", answers)
+    print("Most consistent answer:", winner)

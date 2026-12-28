@@ -1,29 +1,21 @@
+"""Chain-of-thought prompting: ask the model to work through the steps before answering."""
+from cep import ask
 
 
-from langchain.llms import CTransformers
+def chain_of_thought_prompt(steps: list[str]) -> str:
+    problem = " ".join(steps)
+    prompt = (
+        f"{problem}\n\n"
+        "Work through the problem one step at a time, writing each step on its own line. "
+        "Then give the final answer on a last line that starts with 'Answer:'."
+    )
+    return ask(prompt)
 
-#Uses https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main API
 
-def chain_of_thoughts__prompting(prompts):
-   
-    prompt = f"Answer {prompts}."
-
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',  
-            model_type='llama',
-            prompts=prompts,
-            config={'max_new_tokens': 250,
-            'temperature': .5})
-    
-    response=llm(prompt.format(prompts=prompts))
-
-    return response
-
-    # Define a chain of thought with multiple prompts
-prompts = [
-        "I gave John 10 chocolates. ",
+if __name__ == "__main__":
+    steps = [
+        "I gave John 10 chocolates.",
         "John gave 5 chocolates to his friend, David.",
-        "John ate 2 chocolates. How many chocolates John has right now?"
+        "John ate 2 chocolates. How many chocolates does John have right now?",
     ]
-answer = chain_of_thoughts__prompting(prompts)
-print( answer)
-
+    print(chain_of_thought_prompt(steps))

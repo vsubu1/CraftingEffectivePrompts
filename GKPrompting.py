@@ -1,23 +1,18 @@
+"""Generated-knowledge prompting: first ask for relevant facts, then answer using those facts."""
+from cep import ask
 
-from langchain.llms import CTransformers
 
-def GK_prompt(question):
-   
-    prompt = f"Explain the concept of {question} "
+def generated_knowledge_prompt(question: str) -> tuple[str, str]:
+    facts = ask(f"List five short, accurate facts that help answer this question: {question}")
+    answer = ask(
+        f"Facts:\n{facts}\n\nUsing only the facts above, answer the question in two or three sentences.\n"
+        f"Question: {question}"
+    )
+    return facts, answer
 
-    llm = CTransformers(model='models/llama-2-7b-chat.ggmlv3.q8_0.bin',     #https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
-            model_type='llama',
-            prompt=prompt,
-            config={'max_new_tokens': 100,
-            'temperature': 0.8})
-    
-    response=llm(prompt.format(question=question))
 
-    return response
-
-question = "gravity"
-
-answer = GK_prompt(question)
-
-print("answer :", answer)
-
+if __name__ == "__main__":
+    question = "Why do astronauts on the International Space Station float?"
+    facts, answer = generated_knowledge_prompt(question)
+    print("Step 1, generated knowledge:\n" + facts)
+    print("\nStep 2, answer:\n" + answer)
