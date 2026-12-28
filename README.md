@@ -43,6 +43,7 @@ pytest -q                                # checks every example runs (uses a sta
 | Advanced prompt design | MultiTurnConversationalPrompt, ContextualPrompts, ExploratoryPrompt, QuestionAnswering, MultimodelPrompting/, ExternalKnowledgeExtraction, SummarizeTexts/, MitigatingBiasAndFairness |
 | Vector store | ChromaDB/, QAUsingChromaDB/ |
 | Hugging Face deployment | TellMeAStory/ (copy the `cep` folder into your Space and add `ANTHROPIC_API_KEY` as a secret) |
+| New in the 2nd edition: structured outputs, tools, agents, MCP, evaluation | NewChapters/ (StructuredOutputs, ToolCalling, AgentWithTools, library_mcp_server + MCPAgent, EvaluatingPrompts). All but EvaluatingPrompts use Claude-specific features. |
 | Sample use cases | QuestionAnsweringFromPassage, SentimentAnalysis, SummarizeTexts/DocumentReview, ClinicalDocumentAnalysis/ |
 
 ### What changed from the first edition

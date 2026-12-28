@@ -17,8 +17,13 @@ EXAMPLES = sorted(p for p in ROOT.glob("*.py") if p.name not in {"run_all.py"}) 
         "SummarizeTexts/utils.py", "SummarizeTexts/DocumentReview.py", "TellMeAStory/utils.py",
         "MultimodelPrompting/utils.py", "ClinicalDocumentAnalysis/utils.py", "QAUsingChromaDB/utils.py",
         "ChromaDB/DataLoadIntoChromaDB.py", "ChromaDB/GetMeAnswersFromDB.py",
+        "NewChapters/StructuredOutputs.py", "NewChapters/ToolCalling.py", "NewChapters/AgentWithTools.py",
+        "NewChapters/MCPAgent.py", "NewChapters/EvaluatingPrompts.py",
     ]
 ]
+
+CLAUDE_ONLY = {"NewChapters/StructuredOutputs.py", "NewChapters/ToolCalling.py",
+               "NewChapters/AgentWithTools.py", "NewChapters/MCPAgent.py"}
 
 
 def main(filters):
@@ -32,6 +37,9 @@ def main(filters):
     for script in EXAMPLES:
         rel = script.relative_to(ROOT).as_posix()
         if filters and not any(f.lower() in rel.lower() for f in filters):
+            continue
+        if provider != "claude" and rel in CLAUDE_ONLY:
+            print(f"skipping {rel} (uses Claude-specific features)")
             continue
         print(f"running {rel} ...", flush=True)
         run = subprocess.run([sys.executable, script.name], cwd=script.parent, capture_output=True, text=True, timeout=900)

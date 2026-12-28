@@ -16,6 +16,7 @@ SCRIPTS = sorted(p.name for p in ROOT.glob("*.py") if p.name != "run_all.py")
 FOLDER_SCRIPTS = [
     "SummarizeTexts/utils.py", "SummarizeTexts/DocumentReview.py", "TellMeAStory/utils.py",
     "MultimodelPrompting/utils.py", "ClinicalDocumentAnalysis/utils.py", "QAUsingChromaDB/utils.py",
+    "NewChapters/EvaluatingPrompts.py",
 ]
 
 
