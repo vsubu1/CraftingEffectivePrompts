@@ -53,3 +53,9 @@ pytest -q                                # checks every example runs (uses a sta
 - Several examples were rewritten so they really show their technique (few-shot now has examples,
   self-consistency now votes across runs, tree of thoughts now branches and evaluates).
 - Structured JSON output (`ask_json`) is used for sentiment, document review and clinical extraction.
+
+## Author
+
+Subramanian Venkataraman
+Email: craftingeffectiveprompts@gmail.com
+LinkedIn: https://www.linkedin.com/in/subramanianvenkataraman/
